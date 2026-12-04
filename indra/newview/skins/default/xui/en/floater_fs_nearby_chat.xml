@@ -229,6 +229,56 @@
           </text>
         </layout_panel>
         <layout_panel
+          height="24"
+          visible="false"
+          auto_resize="false"
+          user_resize="false"
+          name="ai_autosuggest_holder">
+          <button
+           follows="left|top"
+           height="20"
+           top="2"
+           left="4"
+           width="100"
+           label=""
+           name="ai_autosuggest_0"
+           tool_tip="AI suggestion - click to use"
+           halign="left"
+           />
+          <button
+           follows="left|top"
+           height="20"
+           top="2"
+           left="4"
+           width="100"
+           label=""
+           name="ai_autosuggest_1"
+           tool_tip="AI suggestion - click to use"
+           halign="left"
+           />
+          <button
+           follows="left|top"
+           height="20"
+           top="2"
+           left="4"
+           width="100"
+           label=""
+           name="ai_autosuggest_2"
+           tool_tip="AI suggestion - click to use"
+           halign="left"
+           />
+          <button
+           follows="left|top"
+           height="20"
+           top="2"
+           left="4"
+           width="20"
+           label="x"
+           name="ai_autosuggest_close"
+           tool_tip="Hide AI suggestions for this message"
+           />
+        </layout_panel>
+        <layout_panel
           visibility_control="FSNearbyChatbar"
           tab_group="2"
           top_delta="0"
@@ -270,6 +320,26 @@
                left="4"
                right="-1"
                wrap="true" />
+            </layout_panel>
+            <layout_panel
+              visibility_control="FSAISuggestionsEnabled"
+              auto_resize="false"
+              user_resize="false"
+              name="ai_suggest_layout_panel"
+              width="32">
+              <button
+               follows="right|bottom"
+               bottom="-1"
+               height="24"
+               width="28"
+               image_hover_unselected="Toolbar_Middle_Over"
+               image_selected="Toolbar_Middle_Selected"
+               image_unselected="Toolbar_Middle_Off"
+               label="AI"
+               left="2"
+               name="ai_suggest_btn"
+               tool_tip="Get AI suggestions for rewriting your message"
+              />
             </layout_panel>
             <layout_panel
               visibility_control="FSShowEmojiButton"

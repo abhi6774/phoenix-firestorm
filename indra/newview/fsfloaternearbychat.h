@@ -36,6 +36,9 @@
 #include "fschatparticipants.h"
 #include "rlvhandler.h"
 
+#include <memory>
+
+class FSAIAutoSuggest; // <FS> AI
 class FSChatHistory;
 class LLChatEntry;
 class LLComboBox;
@@ -142,6 +145,7 @@ private:
     FSChatHistory* mChatHistory;
     FSChatHistory* mChatHistoryMuted;
     LLChatEntry*   mInputEditor;
+    std::unique_ptr<FSAIAutoSuggest> mAIAutoSuggest; // <FS> AI auto suggestions
 
     // chat type selector and send chat buttons
     LLButton*             mEmojiRecentPanelToggleBtn;

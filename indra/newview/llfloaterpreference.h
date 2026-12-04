@@ -276,6 +276,7 @@ public:
     void onClickBlockList();
     void onClickProxySettings();
     void onClickTranslationSettings();
+    void onClickAITest(); // <FS> AI assistant
     void onClickPermsDefault();
     void onClickRememberedUsernames();
     void onClickAutoReplace();

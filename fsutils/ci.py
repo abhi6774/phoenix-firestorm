@@ -126,6 +126,12 @@ def prepare(args):
     channel = release_type(os.environ['GITHUB_EVENT_NAME'], os.environ['GITHUB_REF_NAME'],
                            os.environ.get('INCLUDE_TRACY') == 'true')
     cells = matrix(args.mac_only)
+    platform = os.environ.get('RELEASE_PLATFORM')
+    if platform:
+        if platform not in ('macos', 'windows'):
+            raise ValueError(f'Unsupported release platform: {platform}')
+        channel = 'Release'
+        cells = [cell for cell in cells if cell['os'].startswith(platform + '-')]
     version = Path('indra/newview/VIEWER_VERSION_FS.txt').read_text().strip()
     build = subprocess.check_output(['git', 'rev-list', '--count', 'HEAD'], text=True).strip()
     required = signing_required(channel, os.environ.get('OVERRIDE_SIGNING') == 'true')

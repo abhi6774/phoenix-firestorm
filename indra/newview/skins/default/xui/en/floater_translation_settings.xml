@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <floater
  legacy_header_height="18"
- height="470"
+ height="540"
  layout="topleft"
  name="floater_translation_settings"
  help_topic="translation_settings"
@@ -16,6 +16,8 @@
  <string name="azure_api_key_verified">Azure service identifier verified.</string>
  <string name="google_api_key_verified">Google API key verified.</string>
  <string name="deepl_api_key_verified">DeepL API key verified.</string>
+ <string name="ai_not_verified">AI provider check failed. Status: [STATUS]. Please check the API key and model in the AI Assistant preferences.</string>
+ <string name="ai_verified">AI provider verified.</string>
 
  <check_box
   height="16"     
@@ -130,7 +132,7 @@
 
  <radio_group
   follows="top|left"
-  height="260"
+  height="330"
   layout="topleft"
   left_delta="10"
   name="translation_service_rg"
@@ -153,6 +155,12 @@
    layout="topleft"
    name="deepl"
    top_pad="61" />
+  <radio_item
+   initial_value="ai"
+   label="AI model (OpenAI / Gemini / Claude / Kimi)"
+   layout="topleft"
+   name="ai"
+   top_pad="78" />
  </radio_group>
 
   <text
@@ -162,7 +170,7 @@
    left="185"
    length="1"
    name="azure_links_text"
-   top_pad="-262"
+   top_pad="-332"
    type="string"
    width="100">
     [https://learn.microsoft.com/en-us/azure/cognitive-services/translator/create-translator-resource Setup]
@@ -389,6 +397,37 @@
      width="100">
         [https://www.deepl.com/pro/select-country?cta=header-prices Pricing]
     </text>
+
+    <text
+     follows="top|left"
+     height="30"
+     layout="topleft"
+     left="70"
+     name="ai_info_text"
+     top_pad="95"
+     type="string"
+     width="200"
+     wrap="true">
+        Uses the provider, key and model set in Preferences &gt; Chat &gt; AI Assistant.
+    </text>
+    <button
+     follows="left|top"
+     height="23"
+     label="AI settings..."
+     layout="topleft"
+     left_pad="5"
+     name="ai_settings_btn"
+     top_delta="2"
+     width="100" />
+    <button
+     follows="left|top"
+     height="23"
+     label="Verify"
+     layout="topleft"
+     left_pad="5"
+     name="verify_ai_btn"
+     top_delta="0"
+     width="90" />
 
  <button
   follows="left|top"

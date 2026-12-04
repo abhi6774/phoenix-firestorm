@@ -39,6 +39,9 @@
 #include "llvoicechannel.h"
 #include "fschatparticipants.h"
 
+#include <memory>
+
+class FSAIAutoSuggest; // <FS> AI
 class FSChatHistory;
 class FSFloaterIMTimer;
 class FSPanelChatControlPanel;
@@ -204,6 +207,7 @@ private:
     void onInputEditorFocusReceived();
     void onInputEditorFocusLost();
     void onInputEditorKeystroke();
+    std::string getAIConversationKey(); // <FS> AI context key for this session
 
     void doToSelected(const LLSD& userdata);
     bool checkEnabled(const LLSD& userdata);
@@ -260,6 +264,8 @@ private:
     FSPanelChatControlPanel* mControlPanel;
     LLUUID mSessionID;
     S32 mLastMessageIndex;
+    S32 mAILastRecordedIndex{ -1 }; // <FS> AI: last message index fed to the context memory
+    std::unique_ptr<FSAIAutoSuggest> mAIAutoSuggest; // <FS> AI auto suggestions
     S32 mPendingMessages;
 
     EInstantMessage mDialog;

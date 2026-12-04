@@ -135,6 +135,9 @@ set(viewer_SOURCE_FILES
     fsfloatergrouptitles.cpp
     fsgrouptitleregionmgr.cpp
     fsfloaterimport.cpp
+    fsaiassistant.cpp
+    fsaiautosuggest.cpp
+    fsfloateraisuggestions.cpp
     fsfloaterim.cpp
     fsfloaterimcontainer.cpp
     fsfloaternearbychat.cpp
@@ -1013,6 +1016,9 @@ set(viewer_HEADER_FILES
     fsfloatergrouptitles.h
     fsgrouptitleregionmgr.h
     fsfloaterimport.h
+    fsaiassistant.h
+    fsaiautosuggest.h
+    fsfloateraisuggestions.h
     fsfloaterim.h
     fsfloaterimcontainer.h
     fsfloaternearbychat.h

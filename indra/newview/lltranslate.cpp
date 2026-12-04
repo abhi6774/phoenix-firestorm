@@ -28,6 +28,8 @@
 
 #include "lltranslate.h"
 
+#include "fsaiassistant.h" // <FS> AI translation
+
 #include <curl/curl.h>
 
 #include "llbufferstream.h"
@@ -1097,6 +1099,57 @@ LLSD LLDeepLTranslationHandler::verifyAndSuspend(LLCoreHttpUtil::HttpCoroutineAd
 }
 
 //=========================================================================
+// <FS> AI translation handler: delegates to FSAIAssistant, which talks to
+// the provider configured in Preferences > Chat > AI Assistant.
+class LLAITranslationHandler : public LLTranslationAPIHandler
+{
+    LOG_CLASS(LLAITranslationHandler);
+
+public:
+    std::string getTranslateURL(const std::string&, const std::string&, const std::string&) const override { return {}; }
+    std::string getKeyVerificationURL(const LLSD&) const override { return {}; }
+    bool checkVerificationResponse(const LLSD&, int status) const override { return status == HTTP_OK; }
+    bool parseResponse(const LLSD&, int&, const std::string&, std::string&, std::string&, std::string&) const override { return false; }
+    bool isConfigured() const override { return FSAIAssistant::isConfigured(); }
+    LLTranslate::EService getCurrentService() override { return LLTranslate::SERVICE_AI; }
+
+    void translateMessage(LanguagePair_t fromTo, std::string msg,
+                          LLTranslate::TranslationSuccess_fn success,
+                          LLTranslate::TranslationFailure_fn failure) override
+    {
+        FSAIAssistant::instance().translate(msg, fromTo.second,
+            [success](const std::string& translation, const std::string& detected)
+            {
+                if (success) success(translation, detected);
+            },
+            [failure](S32 status, const std::string& err)
+            {
+                if (failure) failure(status, err);
+            });
+    }
+
+    // The key lives in the AI Assistant settings; "verification" tests the active provider.
+    void verifyKey(const LLSD&, LLTranslate::KeyVerificationResult_fn fnc) override
+    {
+        const std::string provider = FSAIAssistant::getProvider();
+        FSAIAssistant::instance().testConnection(provider, FSAIAssistant::getAPIKey(provider), FSAIAssistant::getModel(provider),
+            [fnc](bool ok, const std::string&, S32 status)
+            {
+                if (fnc) fnc(LLTranslate::SERVICE_AI, ok, status);
+            });
+    }
+
+    void initHttpHeader(LLCore::HttpHeaders::ptr_t, const std::string&) const override {}
+    void initHttpHeader(LLCore::HttpHeaders::ptr_t, const std::string&, const LLSD&) const override {}
+    LLSD sendMessageAndSuspend(LLCoreHttpUtil::HttpCoroutineAdapter::ptr_t, LLCore::HttpRequest::ptr_t,
+                               LLCore::HttpOptions::ptr_t, LLCore::HttpHeaders::ptr_t, const std::string&,
+                               const std::string&, const std::string&, const std::string&) const override { return LLSD(); }
+    LLSD verifyAndSuspend(LLCoreHttpUtil::HttpCoroutineAdapter::ptr_t, LLCore::HttpRequest::ptr_t,
+                          LLCore::HttpOptions::ptr_t, LLCore::HttpHeaders::ptr_t, const std::string&) const override { return LLSD(); }
+};
+// </FS>
+
+//=========================================================================
 LLTranslate::LLTranslate():
     mCharsSeen(0),
     mCharsSent(0),
@@ -1272,6 +1325,10 @@ LLTranslationAPIHandler& LLTranslate::getPreferredHandler()
     {
         service = SERVICE_DEEPL;
     }
+    if (service_str == "ai") // <FS>
+    {
+        service = SERVICE_AI;
+    }
 
     return getHandler(service);
 }
@@ -1282,6 +1339,7 @@ LLTranslationAPIHandler& LLTranslate::getHandler(EService service)
     static LLGoogleTranslationHandler google;
     static LLAzureTranslationHandler azure;
     static LLDeepLTranslationHandler deepl;
+    static LLAITranslationHandler ai; // <FS>
 
     switch (service)
     {
@@ -1291,6 +1349,8 @@ LLTranslationAPIHandler& LLTranslate::getHandler(EService service)
             return google;
         case SERVICE_DEEPL:
             return deepl;
+        case SERVICE_AI: // <FS>
+            return ai;
     }
 
     return azure;

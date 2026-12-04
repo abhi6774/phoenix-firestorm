@@ -34,6 +34,8 @@
 #include "llviewerprecompiledheaders.h"
 
 #include "llfloaterpreference.h"
+
+#include "fsaiassistant.h" // <FS> AI assistant
 #include "llchatservicehistory.h"
 
 #include "message.h"
@@ -552,6 +554,7 @@ LLFloaterPreference::LLFloaterPreference(const LLSD& key)
     mCommitCallbackRegistrar.add("Pref.BlockList",              boost::bind(&LLFloaterPreference::onClickBlockList, this));
     mCommitCallbackRegistrar.add("Pref.Proxy",                  boost::bind(&LLFloaterPreference::onClickProxySettings, this));
     mCommitCallbackRegistrar.add("Pref.TranslationSettings",    boost::bind(&LLFloaterPreference::onClickTranslationSettings, this));
+    mCommitCallbackRegistrar.add("Pref.AITest",                 boost::bind(&LLFloaterPreference::onClickAITest, this)); // <FS> AI assistant
     mCommitCallbackRegistrar.add("Pref.AutoReplace",            boost::bind(&LLFloaterPreference::onClickAutoReplace, this));
     mCommitCallbackRegistrar.add("Pref.PermsDefault",           boost::bind(&LLFloaterPreference::onClickPermsDefault, this));
     mCommitCallbackRegistrar.add("Pref.RememberedUsernames",    boost::bind(&LLFloaterPreference::onClickRememberedUsernames, this));
@@ -3104,6 +3107,36 @@ void LLFloaterPreference::onClickProxySettings()
 {
     LLFloaterReg::showInstance("prefs_proxy");
 }
+
+// <FS> AI assistant
+void LLFloaterPreference::onClickAITest()
+{
+    // Make sure a key/model field that still has focus commits its value first.
+    // Only line editors: committing the focused control generically would re-fire
+    // this button's own callback and recurse until the stack overflows.
+    if (LLLineEditor* focused = dynamic_cast<LLLineEditor*>(gFocusMgr.getKeyboardFocus()))
+    {
+        focused->onCommit();
+    }
+
+    const std::string provider = FSAIAssistant::getProvider();
+    const std::string key = FSAIAssistant::getAPIKey(provider);
+    const std::string model = FSAIAssistant::getModel(provider);
+    if (key.empty() || model.empty())
+    {
+        LLNotificationsUtil::add("GenericAlert", LLSD().with("MESSAGE", "Enter an API key and model for the active provider first."));
+        return;
+    }
+
+    FSAIAssistant::instance().testConnection(provider, key, model, [provider, model](bool ok, const std::string& text, S32 status)
+    {
+        std::string msg = ok
+            ? "Connection to " + provider + " (" + model + ") works."
+            : llformat("Connection to %s (%s) failed (status %d): %s", provider.c_str(), model.c_str(), status, text.c_str());
+        LLNotificationsUtil::add("GenericAlert", LLSD().with("MESSAGE", msg));
+    });
+}
+// </FS>
 
 void LLFloaterPreference::onClickTranslationSettings()
 {

@@ -45,6 +45,7 @@ public:
     void setAzureVerified(bool ok, bool alert, S32 status);
     void setGoogleVerified(bool ok, bool alert, S32 status);
     void setDeepLVerified(bool ok, bool alert, S32 status);
+    void setAIVerified(bool ok, bool alert, S32 status); // <FS>
     void onClose(bool app_quitting) override;
 
 private:
@@ -63,6 +64,7 @@ private:
     void onBtnAzureVerify();
     void onBtnGoogleVerify();
     void onBtnDeepLVerify();
+    void onBtnAIVerify(); // <FS>
     void onBtnOK();
 
     static void setVerificationStatus(int service, bool alert, bool ok, S32 status);
@@ -79,11 +81,13 @@ private:
     LLButton* mAzureVerifyBtn;
     LLButton* mGoogleVerifyBtn;
     LLButton* mDeepLVerifyBtn;
+    LLButton* mAIVerifyBtn; // <FS>
     LLButton* mOKBtn;
 
     bool mAzureKeyVerified;
     bool mGoogleKeyVerified;
     bool mDeepLKeyVerified;
+    bool mAIKeyVerified; // <FS>
 };
 
 #endif // LL_LLFLOATERTRANSLATIONSETTINGS_H

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater
+ can_resize="true"
+ height="290"
+ min_height="290"
+ min_width="360"
+ layout="topleft"
+ name="floater_fs_ai_suggestions"
+ save_rect="true"
+ title="AI Writing Suggestions"
+ width="420">
+
+ <string name="working">Asking the AI for suggestions...</string>
+ <string name="ready">Pick a suggestion to replace your message:</string>
+ <string name="failed">Could not get suggestions:</string>
+ <string name="no_text">There is no text to rewrite.</string>
+ <string name="target_gone">The chat window was closed.</string>
+
+ <text
+  follows="left|top"
+  height="16"
+  layout="topleft"
+  left="10"
+  name="style_label"
+  top="25"
+  width="45">
+  Style:
+ </text>
+ <combo_box
+  follows="left|top"
+  height="22"
+  layout="topleft"
+  left_pad="5"
+  name="style_combo"
+  top_delta="-3"
+  width="180">
+  <combo_box.item label="Improve" name="improve" value="improve" />
+  <combo_box.item label="Fix grammar &amp; spelling" name="grammar" value="grammar" />
+  <combo_box.item label="Friendlier" name="friendly" value="friendly" />
+  <combo_box.item label="More formal" name="formal" value="formal" />
+  <combo_box.item label="Shorter" name="shorter" value="shorter" />
+  <combo_box.item label="More playful" name="playful" value="playful" />
+ </combo_box>
+ <button
+  follows="right|top"
+  height="22"
+  label="Regenerate"
+  layout="topleft"
+  right="-10"
+  name="regenerate_btn"
+  top_delta="0"
+  width="90" />
+
+ <text
+  follows="left|top|right"
+  height="30"
+  layout="topleft"
+  left="10"
+  name="status_text"
+  right="-10"
+  top="52"
+  wrap="true">
+  Asking the AI for suggestions...
+ </text>
+
+ <text_editor
+  read_only="true"
+  follows="left|top|right"
+  height="50"
+  layout="topleft"
+  left="10"
+  name="suggestion_0"
+  right="-70"
+  top="84"
+  word_wrap="true" />
+ <button
+  follows="right|top"
+  height="22"
+  label="Use"
+  layout="topleft"
+  right="-10"
+  name="use_btn_0"
+  top_delta="14"
+  width="55" />
+
+ <text_editor
+  read_only="true"
+  follows="left|top|right"
+  height="50"
+  layout="topleft"
+  left="10"
+  name="suggestion_1"
+  right="-70"
+  top="140"
+  word_wrap="true" />
+ <button
+  follows="right|top"
+  height="22"
+  label="Use"
+  layout="topleft"
+  right="-10"
+  name="use_btn_1"
+  top_delta="14"
+  width="55" />
+
+ <text_editor
+  read_only="true"
+  follows="left|top|right"
+  height="50"
+  layout="topleft"
+  left="10"
+  name="suggestion_2"
+  right="-70"
+  top="196"
+  word_wrap="true" />
+ <button
+  follows="right|top"
+  height="22"
+  label="Use"
+  layout="topleft"
+  right="-10"
+  name="use_btn_2"
+  top_delta="14"
+  width="55" />
+
+ <button
+  follows="right|bottom"
+  height="22"
+  label="Close"
+  layout="topleft"
+  right="-10"
+  name="close_btn"
+  bottom="-8"
+  width="80" />
+</floater>

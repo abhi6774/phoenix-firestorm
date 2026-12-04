@@ -34,6 +34,7 @@
 #include "fsfloaternearbychat.h"
 // </FS:Ansariel> [FS communication UI]
 #include "lltranslate.h"
+#include "fsaiassistant.h" // <FS>
 #include "llviewercontrol.h" // for gSavedSettings
 
 // Linden library includes
@@ -44,6 +45,7 @@
 #include "lllineeditor.h"
 #include "llnotificationsutil.h"
 #include "llradiogroup.h"
+#include "lltabcontainer.h" // <FS>
 
 LLFloaterTranslationSettings::LLFloaterTranslationSettings(const LLSD& key)
 :   LLFloater(key)
@@ -51,6 +53,7 @@ LLFloaterTranslationSettings::LLFloaterTranslationSettings(const LLSD& key)
 ,   mAzureKeyVerified(false)
 ,   mGoogleKeyVerified(false)
 ,   mDeepLKeyVerified(false)
+,   mAIKeyVerified(false)
 {
 }
 
@@ -69,6 +72,7 @@ bool LLFloaterTranslationSettings::postBuild()
     mAzureVerifyBtn = getChild<LLButton>("verify_azure_api_key_btn");
     mGoogleVerifyBtn = getChild<LLButton>("verify_google_api_key_btn");
     mDeepLVerifyBtn = getChild<LLButton>("verify_deepl_api_key_btn");
+    mAIVerifyBtn = getChild<LLButton>("verify_ai_btn"); // <FS>
     mOKBtn = getChild<LLButton>("ok_btn");
 
     mMachineTranslationCB->setCommitCallback(boost::bind(&LLFloaterTranslationSettings::updateControlsEnabledState, this));
@@ -78,6 +82,26 @@ bool LLFloaterTranslationSettings::postBuild()
     mAzureVerifyBtn->setClickedCallback(boost::bind(&LLFloaterTranslationSettings::onBtnAzureVerify, this));
     mGoogleVerifyBtn->setClickedCallback(boost::bind(&LLFloaterTranslationSettings::onBtnGoogleVerify, this));
     mDeepLVerifyBtn->setClickedCallback(boost::bind(&LLFloaterTranslationSettings::onBtnDeepLVerify, this));
+    mAIVerifyBtn->setClickedCallback(boost::bind(&LLFloaterTranslationSettings::onBtnAIVerify, this)); // <FS>
+    getChild<LLButton>("ai_settings_btn")->setClickedCallback([](LLUICtrl*, const LLSD&) // <FS>
+    {
+        LLFloaterReg::showInstance("preferences");
+        // Open Preferences > Chat > AI Assistant
+        if (LLFloater* prefs = LLFloaterReg::findInstance("preferences"))
+        {
+            if (LLTabContainer* tabs = prefs->findChild<LLTabContainer>("pref core"))
+            {
+                tabs->selectTabByName("chat");
+                if (LLPanel* chat = tabs->getPanelByName("chat"))
+                {
+                    if (LLTabContainer* chat_tabs = chat->findChild<LLTabContainer>("tabs"))
+                    {
+                        chat_tabs->selectTabByName("ChatAIAssistant");
+                    }
+                }
+            }
+        }
+    });
 
     mAzureAPIKeyEditor->setFocusReceivedCallback(boost::bind(&LLFloaterTranslationSettings::onEditorFocused, this, _1));
     mAzureAPIKeyEditor->setKeystrokeCallback(boost::bind(&LLFloaterTranslationSettings::onAzureKeyEdited, this), NULL);
@@ -170,6 +194,14 @@ void LLFloaterTranslationSettings::onOpen(const LLSD& key)
         mDeepLKeyVerified = false;
     }
 
+    // <FS> AI: no key here, it uses the provider configured in the AI Assistant prefs
+    mAIKeyVerified = false;
+    if (FSAIAssistant::isConfigured() && getSelectedService() == "ai")
+    {
+        verifyKey(LLTranslate::SERVICE_AI, LLSD(), false);
+    }
+    // </FS>
+
     updateControlsEnabledState();
 }
 
@@ -205,6 +237,19 @@ void LLFloaterTranslationSettings::setDeepLVerified(bool ok, bool alert, S32 sta
     mDeepLKeyVerified = ok;
     updateControlsEnabledState();
 }
+
+// <FS>
+void LLFloaterTranslationSettings::setAIVerified(bool ok, bool alert, S32 status)
+{
+    if (alert)
+    {
+        showAlert(ok ? "ai_verified" : "ai_not_verified", status);
+    }
+
+    mAIKeyVerified = ok;
+    updateControlsEnabledState();
+}
+// </FS>
 
 std::string LLFloaterTranslationSettings::getSelectedService() const
 {
@@ -262,6 +307,7 @@ void LLFloaterTranslationSettings::updateControlsEnabledState()
     bool azure_selected = service == "azure";
     bool google_selected = service == "google";
     bool deepl_selected = service == "deepl";
+    bool ai_selected = service == "ai"; // <FS>
 
     mTranslationServiceRadioGroup->setEnabled(on);
     mLanguageCombo->setEnabled(on);
@@ -293,10 +339,16 @@ void LLFloaterTranslationSettings::updateControlsEnabledState()
     mDeepLVerifyBtn->setEnabled(on && deepl_selected &&
                                  !mDeepLKeyVerified && getEnteredDeepLKey().isMap());
 
+    // <FS> AI
+    getChild<LLTextBox>("ai_info_text")->setEnabled(on);
+    mAIVerifyBtn->setEnabled(on && ai_selected && !mAIKeyVerified && FSAIAssistant::isConfigured());
+    // </FS>
+
     bool service_verified =
         (azure_selected && mAzureKeyVerified)
         || (google_selected && mGoogleKeyVerified)
-        || (deepl_selected && mDeepLKeyVerified);
+        || (deepl_selected && mDeepLKeyVerified)
+        || (ai_selected && mAIKeyVerified); // <FS>
     gSavedPerAccountSettings.setBOOL("TranslatingEnabled", service_verified);
 
     mOKBtn->setEnabled(!on || service_verified);
@@ -324,6 +376,9 @@ void LLFloaterTranslationSettings::setVerificationStatus(int service, bool ok, b
         break;
     case LLTranslate::SERVICE_DEEPL:
         floater->setDeepLVerified(ok, alert, status);
+        break;
+    case LLTranslate::SERVICE_AI: // <FS>
+        floater->setAIVerified(ok, alert, status);
         break;
     }
 }
@@ -401,17 +456,26 @@ void LLFloaterTranslationSettings::onBtnDeepLVerify()
     }
 }
 
+// <FS>
+void LLFloaterTranslationSettings::onBtnAIVerify()
+{
+    verifyKey(LLTranslate::SERVICE_AI, LLSD());
+}
+// </FS>
+
 void LLFloaterTranslationSettings::onClose(bool app_quitting)
 {
     std::string service = gSavedSettings.getString("TranslationService");
     bool azure_selected = service == "azure";
     bool google_selected = service == "google";
     bool deepl_selected = service == "deepl";
+    bool ai_selected = service == "ai"; // <FS>
 
     bool service_verified =
         (azure_selected && mAzureKeyVerified)
         || (google_selected && mGoogleKeyVerified)
-        || (deepl_selected && mDeepLKeyVerified);
+        || (deepl_selected && mDeepLKeyVerified)
+        || (ai_selected && mAIKeyVerified); // <FS>
     gSavedPerAccountSettings.setBOOL("TranslatingEnabled", service_verified);
 }
 void LLFloaterTranslationSettings::onBtnOK()

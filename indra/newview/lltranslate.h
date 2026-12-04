@@ -57,6 +57,7 @@ public :
         SERVICE_AZURE,
         SERVICE_GOOGLE,
         SERVICE_DEEPL,
+        SERVICE_AI, // <FS> AI assistant (OpenAI / Gemini / Claude / Kimi)
     } EService;
 
     typedef std::function<void(EService, bool, S32)> KeyVerificationResult_fn;

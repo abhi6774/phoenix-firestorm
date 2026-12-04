@@ -1,5 +1,10 @@
 name: Build viewer
 on:
+  workflow_call:
+    inputs:
+      release_platform:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       include_tracy:
@@ -59,6 +64,7 @@ jobs:
       - name: Resolve CI policy and matrix
         id: plan
         env:
+          RELEASE_PLATFORM: ${{ inputs.release_platform }}
           INCLUDE_TRACY: ${{ inputs.include_tracy }}
           OVERRIDE_SIGNING: ${{ inputs.override_signing }}
         run: python fsutils/ci.py prepare

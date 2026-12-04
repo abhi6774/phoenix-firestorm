@@ -31,6 +31,10 @@
 
 #include "fsfloaterim.h"
 
+#include "fsfloateraisuggestions.h" // <FS> AI writing suggestions
+#include "fsaiassistant.h"
+#include "fsaiautosuggest.h"
+
 #include "fschathistory.h"
 #include "fschatoptionsmenu.h"
 #include "fscommon.h"
@@ -369,6 +373,11 @@ void FSFloaterIM::onVisibilityChange(bool new_visibility)
 
 void FSFloaterIM::sendMsgFromInputEditor(EChatType type)
 {
+    if (mAIAutoSuggest) // <FS> AI
+    {
+        mAIAutoSuggest->onTextSent();
+    }
+
     if (gAgent.isGodlike()
         || (mDialog != IM_NOTHING_SPECIAL)
         || !mOtherParticipantUUID.isNull())
@@ -1054,6 +1063,12 @@ bool FSFloaterIM::postBuild()
         mEmojiPickerToggleBtn->setImageOverlay("Emoji_Picker_Icon");
     }
     mEmojiPickerToggleBtn->setClickedCallback([this](LLUICtrl*, const LLSD&) { onEmojiPickerToggleBtnClicked(); });
+
+    // <FS> AI writing suggestions
+    getChild<LLButton>("ai_suggest_btn")->setClickedCallback([this](LLUICtrl*, const LLSD&) { FSFloaterAISuggestions::showFor(mInputEditor, getAIConversationKey()); });
+    mAIAutoSuggest = std::make_unique<FSAIAutoSuggest>(mInputEditor, getChild<LLLayoutPanel>("ai_autosuggest_holder"),
+        [this]() { return getAIConversationKey(); }, "FSAIAutoReplyIM");
+    // </FS>
     mEmojiPickerToggleBtn->setMouseDownCallback([this](LLUICtrl*, const LLSD&) { onEmojiPickerToggleBtnDown(); });
     mEmojiCloseConn = LLEmojiHelper::instance().setCloseCallback([this](LLUICtrl*, const LLSD&) { onEmojiPickerClosed(); });
 
@@ -1678,6 +1693,18 @@ void FSFloaterIM::updateMessages()
             else
             {
                 chat.mText = message;
+
+                // <FS> AI conversation context (transcript history included; skip replays and system lines)
+                if (chat.mFromID.notNull() && !message.empty() && msg["index"].asInteger() > mAILastRecordedIndex)
+                {
+                    mAILastRecordedIndex = msg["index"].asInteger();
+                    FSAIAssistant::instance().recordMessage(getAIConversationKey(), from, message, from_id == gAgentID);
+                    if (!is_history && from_id != gAgentID && mAIAutoSuggest)
+                    {
+                        mAIAutoSuggest->onIncomingMessage(); // suggest replies to the new message
+                    }
+                }
+                // </FS>
             }
 
             if (msg.has("is_group_history") && msg["is_group_history"].asBoolean())
@@ -1730,8 +1757,36 @@ void FSFloaterIM::onInputEditorFocusLost()
     setTyping(false);
 }
 
+// <FS> AI: one memory per avatar for 1:1 IMs (survives sessions), per session for groups/conferences
+std::string FSFloaterIM::getAIConversationKey()
+{
+    std::string key;
+    std::string description;
+    if (mDialog == IM_NOTHING_SPECIAL && mOtherParticipantUUID.notNull())
+    {
+        key = "im_" + mOtherParticipantUUID.asString();
+        LLAvatarName av_name;
+        description = LLAvatarNameCache::get(mOtherParticipantUUID, &av_name)
+            ? "a private IM with " + av_name.getCompleteName()
+            : "a private IM";
+    }
+    else
+    {
+        key = "group_" + mSessionID.asString();
+        description = "a group chat named \"" + LLIMModel::instance().getName(mSessionID) + "\"";
+    }
+    FSAIAssistant::instance().setConversationInfo(key, description);
+    return key;
+}
+// </FS>
+
 void FSFloaterIM::onInputEditorKeystroke()
 {
+    if (mAIAutoSuggest) // <FS> AI
+    {
+        mAIAutoSuggest->onKeystroke();
+    }
+
     if (!mInputEditor->getText().empty())
     {
         setTyping(true);

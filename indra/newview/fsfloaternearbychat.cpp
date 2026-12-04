@@ -32,6 +32,10 @@
 
 #include "fsfloaternearbychat.h"
 
+#include "fsfloateraisuggestions.h" // <FS> AI writing suggestions
+#include "fsaiassistant.h"
+#include "fsaiautosuggest.h"
+
 #include "chatbar_as_cmdline.h"
 #include "fschathistory.h"
 #include "fschatoptionsmenu.h"
@@ -198,6 +202,15 @@ bool FSFloaterNearbyChat::postBuild()
         mEmojiPickerToggleBtn->setImageOverlay("Emoji_Picker_Icon");
     }
     mEmojiPickerToggleBtn->setClickedCallback([this](LLUICtrl*, const LLSD&) { onEmojiPickerToggleBtnClicked(); });
+
+    // <FS> AI writing suggestions
+    getChild<LLButton>("ai_suggest_btn")->setClickedCallback([this](LLUICtrl*, const LLSD&) { FSFloaterAISuggestions::showFor(mInputEditor, "nearby"); });
+    mAIAutoSuggest = std::make_unique<FSAIAutoSuggest>(mInputEditor, getChild<LLLayoutPanel>("ai_autosuggest_holder"), []()
+    {
+        FSAIAssistant::instance().setConversationInfo("nearby", "public nearby chat with people around the user in the virtual world");
+        return std::string("nearby");
+    }, "FSAIAutoReplyNearby");
+    // </FS>
     mEmojiPickerToggleBtn->setMouseDownCallback([this](LLUICtrl*, const LLSD&) { onEmojiPickerToggleBtnDown(); });
     mEmojiCloseConn = LLEmojiHelper::instance().setCloseCallback([this](LLUICtrl*, const LLSD&) { onEmojiPickerClosed(); });
 
@@ -302,6 +315,17 @@ void FSFloaterNearbyChat::addMessage(const LLChat& chat,bool archive,const LLSD 
     {
         mChatHistory->appendMessage(chat, chat_args, input_append_params);
     }
+
+    // <FS> AI conversation context: remember live chat from avatars
+    if (archive && !chat.mMuted && chat.mSourceType == CHAT_SOURCE_AGENT && !chat.mText.empty())
+    {
+        FSAIAssistant::instance().recordMessage("nearby", chat.mFromName, chat.mText, chat.mFromID == gAgentID);
+        if (chat.mFromID != gAgentID && mAIAutoSuggest)
+        {
+            mAIAutoSuggest->onIncomingMessage();
+        }
+    }
+    // </FS>
 
     if (archive)
     {
@@ -825,6 +849,11 @@ void FSFloaterNearbyChat::onChatBoxKeystroke()
     }
 
     FSNearbyChat::handleChatBarKeystroke(mInputEditor, channel);
+
+    if (mAIAutoSuggest) // <FS> AI
+    {
+        mAIAutoSuggest->onKeystroke();
+    }
 }
 
 // static
@@ -846,6 +875,11 @@ void FSFloaterNearbyChat::reshapeChatLayoutPanel()
 
 void FSFloaterNearbyChat::sendChat( EChatType type )
 {
+    if (mAIAutoSuggest) // <FS> AI
+    {
+        mAIAutoSuggest->onTextSent();
+    }
+
     if (mInputEditor)
     {
         LLWString text = mInputEditor->getConvertedText();

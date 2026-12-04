@@ -16227,6 +16227,226 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <string>azure</string>
     </map>
+    <key>FSAISuggestionsEnabled</key>
+    <map>
+      <key>Comment</key>
+      <string>Show the AI writing suggestions button in nearby chat and IM input bars</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
+    <key>FSAIProvider</key>
+    <map>
+      <key>Comment</key>
+      <string>AI provider used for writing suggestions and AI translation: openai, google, claude or kimi</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>openai</string>
+    </map>
+    <key>FSAISuggestionStyle</key>
+    <map>
+      <key>Comment</key>
+      <string>Default rewrite style for AI suggestions: improve, grammar, friendly, formal, shorter, playful</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>improve</string>
+    </map>
+    <key>FSAIAutoSuggest</key>
+    <map>
+      <key>Comment</key>
+      <string>Automatically show AI rewrite suggestions above the chat input after a pause in typing</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
+    <key>FSAIAutoSuggestDelay</key>
+    <map>
+      <key>Comment</key>
+      <string>Seconds of no typing before AI auto suggestions are requested</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>1.5</real>
+    </map>
+    <key>FSAIAutoSuggestMinChars</key>
+    <map>
+      <key>Comment</key>
+      <string>Minimum message length (characters) before AI auto suggestions are requested</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>6</integer>
+    </map>
+    <key>FSAIUseConversationContext</key>
+    <map>
+      <key>Comment</key>
+      <string>Send the conversation partner, recent messages and a conversation summary to the AI so suggestions fit the conversation</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
+    <key>FSAIContextMessages</key>
+    <map>
+      <key>Comment</key>
+      <string>Number of most recent chat messages sent word-for-word as AI context (older ones are summarized)</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>12</integer>
+    </map>
+    <key>FSAIRememberConversations</key>
+    <map>
+      <key>Comment</key>
+      <string>Keep a short rolling AI summary per avatar/group on disk so context carries over to later conversations</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
+    <key>FSAIAutoReplyIM</key>
+    <map>
+      <key>Comment</key>
+      <string>Suggest AI replies above the input as soon as someone sends you an IM or group message</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
+    <key>FSAIAutoReplyNearby</key>
+    <map>
+      <key>Comment</key>
+      <string>Suggest AI replies above the input when someone speaks in nearby chat (can use many API calls in busy places)</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
+    <key>FSAIOpenAIAPIKey</key>
+    <map>
+      <key>Comment</key>
+      <string>OpenAI API key for the AI assistant</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string></string>
+    </map>
+    <key>FSAIOpenAIModel</key>
+    <map>
+      <key>Comment</key>
+      <string>OpenAI model id for the AI assistant</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>gpt-4.1-mini</string>
+    </map>
+    <key>FSAIGeminiAPIKey</key>
+    <map>
+      <key>Comment</key>
+      <string>Google Gemini API key for the AI assistant</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string></string>
+    </map>
+    <key>FSAIGeminiModel</key>
+    <map>
+      <key>Comment</key>
+      <string>Google Gemini model id for the AI assistant</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>gemini-2.5-flash</string>
+    </map>
+    <key>FSAIClaudeAPIKey</key>
+    <map>
+      <key>Comment</key>
+      <string>Anthropic Claude API key for the AI assistant</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string></string>
+    </map>
+    <key>FSAIClaudeModel</key>
+    <map>
+      <key>Comment</key>
+      <string>Anthropic Claude model id for the AI assistant</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>claude-opus-5-5</string>
+    </map>
+    <key>FSAIKimiAPIKey</key>
+    <map>
+      <key>Comment</key>
+      <string>Moonshot Kimi API key for the AI assistant</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string></string>
+    </map>
+    <key>FSAIKimiModel</key>
+    <map>
+      <key>Comment</key>
+      <string>Moonshot Kimi model id for the AI assistant</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>kimi-k2-0905-preview</string>
+    </map>
+    <key>FSAIKimiEndpoint</key>
+    <map>
+      <key>Comment</key>
+      <string>Moonshot Kimi API base URL (https://api.moonshot.ai/v1 or https://api.moonshot.cn/v1)</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>https://api.moonshot.ai/v1</string>
+    </map>
     <key>GoogleTranslateAPIKey</key>
     <map>
       <key>Comment</key>

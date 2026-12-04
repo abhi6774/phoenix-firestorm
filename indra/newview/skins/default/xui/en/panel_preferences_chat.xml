@@ -2129,6 +2129,247 @@
 		 
 	</panel>
 
+  <!-- Chat: AI Assistant (FS) -->
+  <panel
+    top_pad="3"
+    bottom="-1"
+    left="1"
+    right="-1"
+    follows="all"
+    label="AI Assistant"
+    name="ChatAIAssistant" >
+    <check_box
+      control_name="FSAISuggestionsEnabled"
+      follows="left|top"
+      height="16"
+      label="Enable AI writing suggestions (adds the AI button to nearby chat and IM bars)"
+      layout="topleft"
+      left="10"
+      name="FSAISuggestionsEnabled"
+      top="8"
+      width="520" />
+    <check_box
+      control_name="FSAIAutoSuggest"
+      enabled_control="FSAISuggestionsEnabled"
+      follows="left|top"
+      height="16"
+      label="Show suggestions automatically above the input field while I type"
+      layout="topleft"
+      left="25"
+      name="FSAIAutoSuggest"
+      top="28"
+      width="500" />
+    <spinner
+      control_name="FSAIAutoSuggestDelay"
+      enabled_control="FSAIAutoSuggest"
+      decimal_digits="1"
+      follows="left|top"
+      height="18"
+      increment="0.5"
+      label="After pausing for (sec):"
+      label_width="135"
+      layout="topleft"
+      left="45"
+      max_val="10"
+      min_val="0.5"
+      name="FSAIAutoSuggestDelay"
+      tool_tip="How long you must stop typing before suggestions are requested. Longer = fewer API calls."
+      top="50"
+      width="190" />
+    <spinner
+      control_name="FSAIAutoSuggestMinChars"
+      enabled_control="FSAIAutoSuggest"
+      decimal_digits="0"
+      follows="left|top"
+      height="18"
+      increment="1"
+      label="Minimum length:"
+      label_width="95"
+      layout="topleft"
+      left="255"
+      max_val="200"
+      min_val="1"
+      name="FSAIAutoSuggestMinChars"
+      tool_tip="Messages shorter than this (in characters) don't get automatic suggestions."
+      top="50"
+      width="150" />
+
+    <text follows="left|top" height="16" layout="topleft" left="25" name="ai_reply_label" top="76" width="230">
+      Suggest replies when someone messages me in:
+    </text>
+    <check_box
+      control_name="FSAIAutoReplyIM"
+      enabled_control="FSAISuggestionsEnabled"
+      follows="left|top"
+      height="16"
+      label="IMs &amp; groups"
+      layout="topleft"
+      left="260"
+      name="FSAIAutoReplyIM"
+      tool_tip="As soon as a message arrives (and the chat is on screen), reply ideas appear above the input. Typing and pausing refines them."
+      top="74"
+      width="120" />
+    <check_box
+      control_name="FSAIAutoReplyNearby"
+      enabled_control="FSAISuggestionsEnabled"
+      follows="left|top"
+      height="16"
+      label="Nearby chat"
+      layout="topleft"
+      left="385"
+      name="FSAIAutoReplyNearby"
+      tool_tip="Can use many API calls in busy places."
+      top="74"
+      width="120" />
+
+    <text follows="left|top" height="16" layout="topleft" left="10" name="ai_provider_label" top="104" width="120">
+      Active provider:
+    </text>
+    <combo_box control_name="FSAIProvider" follows="left|top" height="22" layout="topleft" left="135" name="FSAIProvider" top_delta="-4" width="190">
+      <combo_box.item label="OpenAI" name="openai" value="openai" />
+      <combo_box.item label="Google Gemini" name="google" value="google" />
+      <combo_box.item label="Anthropic Claude" name="claude" value="claude" />
+      <combo_box.item label="Moonshot Kimi" name="kimi" value="kimi" />
+    </combo_box>
+    <button
+      follows="left|top"
+      height="22"
+      label="Test connection"
+      layout="topleft"
+      left_pad="10"
+      name="ai_test_btn"
+      top_delta="0"
+      width="130">
+      <button.commit_callback function="Pref.AITest" />
+    </button>
+    <text follows="left|top" height="16" layout="topleft" left="10" name="ai_style_label" top="132" width="120">
+      Suggestion style:
+    </text>
+    <combo_box control_name="FSAISuggestionStyle" follows="left|top" height="22" layout="topleft" left="135" name="FSAISuggestionStyle" top_delta="-4" width="190">
+      <combo_box.item label="Improve" name="improve" value="improve" />
+      <combo_box.item label="Fix grammar &amp; spelling" name="grammar" value="grammar" />
+      <combo_box.item label="Friendlier" name="friendly" value="friendly" />
+      <combo_box.item label="More formal" name="formal" value="formal" />
+      <combo_box.item label="Shorter" name="shorter" value="shorter" />
+      <combo_box.item label="More playful" name="playful" value="playful" />
+    </combo_box>
+
+    <check_box
+      control_name="FSAIUseConversationContext"
+      follows="left|top"
+      height="16"
+      label="Give the AI conversation context (who I'm talking to + recent messages)"
+      layout="topleft"
+      left="10"
+      name="FSAIUseConversationContext"
+      tool_tip="Sends the name of the avatar or group, the last messages and a short summary of earlier conversation to your AI provider, so suggestions fit what is being discussed. Note: this shares other people's messages with the provider."
+      top="160"
+      width="520" />
+    <spinner
+      control_name="FSAIContextMessages"
+      enabled_control="FSAIUseConversationContext"
+      decimal_digits="0"
+      follows="left|top"
+      height="18"
+      increment="1"
+      label="Recent messages sent word-for-word:"
+      label_width="205"
+      layout="topleft"
+      left="25"
+      max_val="50"
+      min_val="0"
+      name="FSAIContextMessages"
+      tool_tip="Older messages are compressed into a short summary instead of being sent in full."
+      top="182"
+      width="260" />
+    <check_box
+      control_name="FSAIRememberConversations"
+      enabled_control="FSAIUseConversationContext"
+      follows="left|top"
+      height="16"
+      label="Remember a short summary per avatar/group between sessions"
+      layout="topleft"
+      left="25"
+      name="FSAIRememberConversations"
+      tool_tip="Summaries are stored as text files in your account folder under ai_memory. Delete that folder to make the AI forget."
+      top="204"
+      width="500" />
+
+    <text follows="left|top" height="28" layout="topleft" left="10" name="ai_keys_help" top="226" width="520" wrap="true">
+      API key and model per provider (only the active one is used). Keys stay in your local settings and are sent only to that provider.
+    </text>
+
+    <text follows="left|top" height="16" layout="topleft" left="10" name="ai_openai_label" top="254" width="120">
+      OpenAI
+    </text>
+    <text follows="left|top" height="16" layout="topleft" left="135" name="ai_openai_key_label" top="254" width="30">
+      Key:
+    </text>
+    <line_editor control_name="FSAIOpenAIAPIKey" is_password="true" follows="left|top" height="20" layout="topleft" left="165" max_length_bytes="512" name="ai_openai_key" top_delta="-3" width="160" />
+    <text follows="left|top" height="16" layout="topleft" left="335" name="ai_openai_model_label" top="254" width="45">
+      Model:
+    </text>
+    <line_editor control_name="FSAIOpenAIModel" follows="left|top" height="20" layout="topleft" left="380" max_length_bytes="128" name="ai_openai_model" tool_tip="e.g. gpt-4.1-mini, gpt-4.1, gpt-5" top_delta="-3" width="150" />
+
+    <text follows="left|top" height="16" layout="topleft" left="10" name="ai_gemini_label" top="280" width="120">
+      Google Gemini
+    </text>
+    <text follows="left|top" height="16" layout="topleft" left="135" name="ai_gemini_key_label" top="280" width="30">
+      Key:
+    </text>
+    <line_editor control_name="FSAIGeminiAPIKey" is_password="true" follows="left|top" height="20" layout="topleft" left="165" max_length_bytes="512" name="ai_gemini_key" top_delta="-3" width="160" />
+    <text follows="left|top" height="16" layout="topleft" left="335" name="ai_gemini_model_label" top="280" width="45">
+      Model:
+    </text>
+    <line_editor control_name="FSAIGeminiModel" follows="left|top" height="20" layout="topleft" left="380" max_length_bytes="128" name="ai_gemini_model" tool_tip="e.g. gemini-2.5-flash, gemini-2.5-pro" top_delta="-3" width="150" />
+
+    <text follows="left|top" height="16" layout="topleft" left="10" name="ai_claude_label" top="306" width="120">
+      Anthropic Claude
+    </text>
+    <text follows="left|top" height="16" layout="topleft" left="135" name="ai_claude_key_label" top="306" width="30">
+      Key:
+    </text>
+    <line_editor control_name="FSAIClaudeAPIKey" is_password="true" follows="left|top" height="20" layout="topleft" left="165" max_length_bytes="512" name="ai_claude_key" top_delta="-3" width="160" />
+    <text follows="left|top" height="16" layout="topleft" left="335" name="ai_claude_model_label" top="306" width="45">
+      Model:
+    </text>
+    <line_editor control_name="FSAIClaudeModel" follows="left|top" height="20" layout="topleft" left="380" max_length_bytes="128" name="ai_claude_model" tool_tip="e.g. claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5" top_delta="-3" width="150" />
+
+    <text follows="left|top" height="16" layout="topleft" left="10" name="ai_kimi_label" top="332" width="120">
+      Moonshot Kimi
+    </text>
+    <text follows="left|top" height="16" layout="topleft" left="135" name="ai_kimi_key_label" top="332" width="30">
+      Key:
+    </text>
+    <line_editor control_name="FSAIKimiAPIKey" is_password="true" follows="left|top" height="20" layout="topleft" left="165" max_length_bytes="512" name="ai_kimi_key" top_delta="-3" width="160" />
+    <text follows="left|top" height="16" layout="topleft" left="335" name="ai_kimi_model_label" top="332" width="45">
+      Model:
+    </text>
+    <line_editor control_name="FSAIKimiModel" follows="left|top" height="20" layout="topleft" left="380" max_length_bytes="128" name="ai_kimi_model" tool_tip="e.g. kimi-k2-0905-preview, kimi-k2-turbo-preview" top_delta="-3" width="150" />
+
+    <text follows="left|top" height="16" layout="topleft" left="135" name="ai_kimi_endpoint_label" top="362" width="60">
+      Endpoint:
+    </text>
+    <combo_box allow_text_entry="true" control_name="FSAIKimiEndpoint" follows="left|top" height="22" layout="topleft" left="200" max_chars="256" name="FSAIKimiEndpoint" top_delta="-4" width="250">
+      <combo_box.item label="https://api.moonshot.ai/v1" name="intl" value="https://api.moonshot.ai/v1" />
+      <combo_box.item label="https://api.moonshot.cn/v1" name="cn" value="https://api.moonshot.cn/v1" />
+    </combo_box>
+    <text follows="left|top" height="30" layout="topleft" left="10" name="ai_translation_help" top="392" width="360" wrap="true">
+      To translate what others say: Translation... &gt; enable translation &gt; choose "AI model".
+    </text>
+    <button
+      follows="left|top"
+      height="23"
+      label="Translation..."
+      layout="topleft"
+      left_pad="10"
+      name="ai_translation_settings_btn"
+      top_delta="0"
+      width="140">
+      <button.commit_callback function="Pref.TranslationSettings" />
+    </button>
+  </panel>
+
   <!-- Chat: CmdLine -->
   <panel
 	  top_pad="3"

@@ -171,6 +171,7 @@
 #include "llmoveview.h"
 // <FS:Ansariel> [FS communication UI]
 //#include "llfloaterimnearbychat.h
+#include "fsfloateraisuggestions.h" // <FS> AI assistant
 #include "fsfloaternearbychat.h"
 // <FS:Ansariel> [FS communication UI]
 #include "fsfloaterposer.h" // <FS:AR> [FIRE-30873]: Poser
@@ -433,6 +434,7 @@ void LLViewerFloaterReg::registerFloaters()
     // <FS:Ansariel> [FS communication UI]
     //LLFloaterReg::add("nearby_chat", "floater_im_session.xml", (LLFloaterBuildFunc)&LLFloaterIMNearbyChat::buildFloater);
     LLFloaterReg::add("fs_nearby_chat", "floater_fs_nearby_chat.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterNearbyChat>);
+    LLFloaterReg::add("fs_ai_suggestions", "floater_fs_ai_suggestions.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterAISuggestions>); // <FS> AI assistant
     // </FS:Ansariel> [FS communication UI]
     LLFloaterReg::add("chat_mention_picker", "floater_chat_mention_picker.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterChatMentionPicker>);
     LLFloaterReg::add("classified", "floater_classified.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterClassified>);
