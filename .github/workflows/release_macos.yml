@@ -26,5 +26,5 @@ jobs:
       release_macos_arch: ${{ inputs.arch != 'universal' && 'arm64' || '' }}
       # If no Apple silicon runner is available, the job is cancelled after 15 minutes. To use an
       # Intel runner instead, set this to macos-15-intel and choose universal.
-      release_macos_runner: macos-15
+      release_macos_runner: macos-26
     secrets: inherit
