@@ -29,6 +29,13 @@
 #include "llimageworker.h"
 #include "llimagedxt.h"
 #include "threadpool.h"
+// <FS> Run image decoding below the priority of the main thread
+#if LL_WINDOWS
+#include "llwin32headers.h"
+#elif LL_DARWIN
+#include <pthread/qos.h>
+#endif
+// </FS>
 
 /*--------------------------------------------------------------------------*/
 class ImageRequest
@@ -63,11 +70,43 @@ private:
 
 //----------------------------------------------------------------------------
 
+// <FS> Run image decoding below the priority of the main thread.
+// There can be as many decode threads as CPU cores, and decoding a large texture takes a
+// long time, especially with OpenJPEG. At equal priority they slow down rendering.
+namespace
+{
+    class ImageDecodeThreadPool : public LL::ThreadPool
+    {
+    public:
+        using LL::ThreadPool::ThreadPool;
+
+        // Runs once on each decode thread
+        void run() override
+        {
+#if LL_WINDOWS
+            // Not THREAD_MODE_BACKGROUND_BEGIN: that also throttles memory and I/O, which
+            // would hold back textures even when the CPU is idle.
+            if (!SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL))
+            {
+                LL_WARNS("ThreadPool") << "Could not lower image decode thread priority: " << GetLastError() << LL_ENDL;
+            }
+#elif LL_DARWIN
+            pthread_set_qos_class_self_np(QOS_CLASS_UTILITY, 0);
+#endif
+            LL::ThreadPool::run();
+        }
+    };
+}
+// </FS>
+
 // MAIN THREAD
 LLImageDecodeThread::LLImageDecodeThread(bool /*threaded*/)
     : mDecodeCount(0)
 {
-    mThreadPool = std::make_unique<LL::ThreadPool>("ImageDecode", 8);
+    // <FS> Run image decoding below the priority of the main thread
+    // mThreadPool = std::make_unique<LL::ThreadPool>("ImageDecode", 8);
+    mThreadPool = std::make_unique<ImageDecodeThreadPool>("ImageDecode", 8);
+    // </FS>
     mThreadPool->start();
 }
 
